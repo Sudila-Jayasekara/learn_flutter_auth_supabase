@@ -1,15 +1,14 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:learn_flutter_auth_with_bloc/core/error/failure.dart';
 import 'package:learn_flutter_auth_with_bloc/core/usecase/usecase.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/entities/user.dart';
 import 'package:learn_flutter_auth_with_bloc/features/auth/domain/repository/auth_repository.dart';
 
-class UserSignUp implements UseCase<User, UserSignUpParams> {
+class UserSignUp implements UseCase<void, UserSignUpParams> {
   final AuthRepository authRepository;
   UserSignUp(this.authRepository);
 
   @override
-  Future<Either<Failure, User>> call(UserSignUpParams params) async {
+  Future<Either<Failure, void>> call(UserSignUpParams params) async {
     return await authRepository.signupWithEmailPassword(
       firstName: params.firstName,
       lastName: params.lastName,
