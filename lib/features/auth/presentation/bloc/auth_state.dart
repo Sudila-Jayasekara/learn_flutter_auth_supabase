@@ -16,3 +16,13 @@ final class AuthFailure extends AuthState {
   final String message;
   AuthFailure(this.message);
 }
+
+final class AuthOTPSent extends AuthState {
+  final String email;
+  AuthOTPSent(this.email);
+}
+
+final class AuthOTPResent extends AuthState {
+  final String email;
+  AuthOTPResent(this.email);
+}

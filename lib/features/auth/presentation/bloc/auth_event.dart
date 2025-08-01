@@ -17,6 +17,19 @@ final class AuthSignUp extends AuthEvent {
   });
 }
 
+final class AuthVerifyOTP extends AuthEvent {
+  final String email;
+  final String token;
+
+  AuthVerifyOTP({required this.email, required this.token});
+}
+
+final class AuthResendOTP extends AuthEvent {
+  final String email;
+
+  AuthResendOTP({required this.email});
+}
+
 final class AuthSignIn extends AuthEvent {
   final String email;
   final String password;
