@@ -29,19 +29,6 @@ class _SignupPageState extends State<SignupPage> {
     super.dispose();
   }
 
-  void _onSignUpPressed(BuildContext context) {
-    if (formKey.currentState?.validate() ?? false) {
-      context.read<AuthBloc>().add(
-        AuthSignUp(
-          firstName: firstNameController.text.trim(),
-          lastName: lastNameController.text.trim(),
-          email: emailController.text.trim().toLowerCase(),
-          password: passwordController.text.trim(),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -57,6 +44,8 @@ class _SignupPageState extends State<SignupPage> {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(state.message)));
+              } else if (state is AuthOTPSent) {
+                context.push('/verify-otp', extra: state.email);
               }
             },
             builder: (context, state) {
@@ -100,7 +89,20 @@ class _SignupPageState extends State<SignupPage> {
                     SizedBox(height: screenHeight * 0.025),
                     AuthButton(
                       buttonText: "Sign Up",
-                      onPressed: () => _onSignUpPressed(context),
+                      onPressed: () {
+                        if (formKey.currentState?.validate() ?? false) {
+                          context.read<AuthBloc>().add(
+                            AuthSignUp(
+                              firstName:
+                                  firstNameController.text.trim().toLowerCase(),
+                              lastName:
+                                  lastNameController.text.trim().toLowerCase(),
+                              email: emailController.text.trim().toLowerCase(),
+                              password: passwordController.text.trim(),
+                            ),
+                          );
+                        }
+                      },
                       isLoading: state is AuthLoading,
                     ),
                     SizedBox(height: screenHeight * 0.025),

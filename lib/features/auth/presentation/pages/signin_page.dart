@@ -39,6 +39,8 @@ class _SigninPageState extends State<SigninPage> {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(state.message)));
+              } else if (state is AuthOTPSent) {
+                context.push('/verify-otp', extra: state.email);
               }
             },
             builder: (context, state) {
