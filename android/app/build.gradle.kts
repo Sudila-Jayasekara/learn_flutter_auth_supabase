@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.learn_flutter_auth_with_bloc"
+    namespace = "com.example.boarding"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.learn_flutter_auth_with_bloc"
+        applicationId = "com.example.boarding"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
