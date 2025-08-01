@@ -1,4 +1,4 @@
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/entities/user.dart';
+import 'package:boarding/features/auth/domain/entities/user.dart';
 
 class UserModel extends User {
   UserModel({

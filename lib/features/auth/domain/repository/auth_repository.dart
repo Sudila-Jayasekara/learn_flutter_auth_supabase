@@ -1,6 +1,6 @@
+import 'package:boarding/core/error/failure.dart';
+import 'package:boarding/features/auth/domain/entities/user.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:learn_flutter_auth_with_bloc/core/error/failure.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/entities/user.dart';
 
 abstract interface class AuthRepository {
   Future<Either<Failure, void>> signupWithEmailPassword({

@@ -1,43 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:learn_flutter_auth_with_bloc/core/theme/app_palette.dart';
 
 class AppTheme {
-  static _border([Color color = AppPalette.borderColor]) => OutlineInputBorder(
-    borderSide: BorderSide(color: color, width: 1),
-    borderRadius: BorderRadius.circular(10),
-  );
+  // Define your brand color here - change this to update entire theme
+  static const Color seedColor = Colors.blue; // Purple
 
-  static final darkThemeMode = ThemeData.dark().copyWith(
-    // scaffoldBackgroundColor: AppPalette.backgroundColor,
-    inputDecorationTheme: InputDecorationTheme(
-      contentPadding: EdgeInsets.all(20),
-      enabledBorder: _border(),
-      focusedBorder: _border(AppPalette.blueColor),
-      errorBorder: _border(AppPalette.redColor),
-      focusedErrorBorder: _border(AppPalette.redColor),
-      errorStyle: TextStyle(color: AppPalette.redColor),
-      labelStyle: WidgetStateTextStyle.resolveWith((states) {
-        if (states.contains(WidgetState.error)) {
-          return TextStyle(color: AppPalette.redColor);
-        }
-        return TextStyle(color: AppPalette.whiteColor);
-      }),
-      floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {
-        if (states.contains(WidgetState.error)) {
-          return TextStyle(color: AppPalette.redColor);
-        }
-        return TextStyle(color: AppPalette.blueColor);
-      }),
+  // Light theme
+  static ThemeData lightTheme = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: Brightness.light,
     ),
-
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        fixedSize: Size(double.maxFinite, 55),
-        backgroundColor: AppPalette.blueColor,
-        foregroundColor: AppPalette.whiteColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        minimumSize: const Size(double.infinity, 56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      filled: true,
+    ),
+    cardTheme: CardTheme(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+  );
+
+  // Dark theme
+  static ThemeData darkTheme = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: Brightness.dark,
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        minimumSize: const Size(double.infinity, 56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      filled: true,
+    ),
+    cardTheme: CardTheme(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
   );
 }

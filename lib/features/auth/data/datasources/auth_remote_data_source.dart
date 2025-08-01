@@ -1,5 +1,5 @@
-import 'package:learn_flutter_auth_with_bloc/core/error/exceptions.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/data/model/user_model.dart';
+import 'package:boarding/core/error/exceptions.dart';
+import 'package:boarding/features/auth/data/model/user_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract interface class AuthRemoteDataSource {

@@ -1,9 +1,9 @@
+import 'package:boarding/core/theme/app_palette.dart';
+import 'package:boarding/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:boarding/features/auth/presentation/widgets/auth_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:learn_flutter_auth_with_bloc/core/theme/app_palette.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/widgets/auth_button.dart';
 import 'package:pinput/pinput.dart';
 
 class OTPVerificationPage extends StatefulWidget {
@@ -28,12 +28,15 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final colorScheme = Theme.of(context).colorScheme;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(backgroundColor: colorScheme.surface),
+      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(15.0),
+          padding: EdgeInsets.all(screenWidth * 0.05),
           child: BlocConsumer<AuthBloc, AuthState>(
             listener: (context, state) {
               if (state is AuthFailure) {
@@ -58,17 +61,18 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
                 child: Column(
                   children: [
                     SizedBox(height: screenHeight * 0.1),
-                    const Icon(
+                    Icon(
                       Icons.email_outlined,
                       size: 80,
-                      color: AppPalette.blueColor,
+                      color: colorScheme.primary,
                     ),
                     SizedBox(height: screenHeight * 0.04),
-                    const Text(
+                    Text(
                       "Verify Your Email",
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.02),
@@ -78,7 +82,7 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
                         "We've sent a verification code to ${widget.email}",
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.grey[600],
+                          color: colorScheme.onSurface.withValues(alpha: 0.7),
                           height: 1.5,
                         ),
                       ),

@@ -1,4 +1,4 @@
-name: learn_flutter_auth_with_bloc
+name: boarding
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -42,6 +42,7 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   supabase_flutter: ^2.9.1
   pinput: 5.0.1
+  dynamic_color: ^1.8.1
 
 dev_dependencies:
   flutter_test:

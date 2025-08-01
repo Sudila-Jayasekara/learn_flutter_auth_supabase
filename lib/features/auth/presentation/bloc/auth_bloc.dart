@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
+import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
+import 'package:boarding/features/auth/domain/usecases/user_sign_up.dart';
+import 'package:boarding/features/auth/domain/usecases/verify_otp.dart';
 import 'package:flutter/widgets.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/entities/user.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/user_sign_in.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/user_sign_up.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/verify_otp.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/resend_otp.dart';
 import 'package:meta/meta.dart';
 
 part 'auth_event.dart';
@@ -66,6 +66,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (failure.message.contains('email_not_confirmed')) {
         emit(AuthOTPSent(event.email));
       }
+      emit(AuthFailure(failure.message));
     }, (user) => emit(AuthSuccess(user)));
   }
 

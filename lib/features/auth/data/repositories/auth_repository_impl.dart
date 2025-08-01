@@ -1,9 +1,9 @@
+import 'package:boarding/core/error/exceptions.dart';
+import 'package:boarding/core/error/failure.dart';
+import 'package:boarding/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:learn_flutter_auth_with_bloc/core/error/exceptions.dart';
-import 'package:learn_flutter_auth_with_bloc/core/error/failure.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/entities/user.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/repository/auth_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class AuthRepositoryImpl implements AuthRepository {

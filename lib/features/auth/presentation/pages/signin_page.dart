@@ -1,10 +1,9 @@
+import 'package:boarding/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:boarding/features/auth/presentation/widgets/auth_button.dart';
+import 'package:boarding/features/auth/presentation/widgets/auth_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:learn_flutter_auth_with_bloc/core/theme/app_palette.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/widgets/auth_field.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/widgets/auth_button.dart';
 
 class SigninPage extends StatefulWidget {
   const SigninPage({super.key});
@@ -27,14 +26,21 @@ class _SigninPageState extends State<SigninPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: colorScheme.surface,
+      appBar: AppBar(backgroundColor: colorScheme.surface),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(15.0),
+          padding: EdgeInsets.all(screenWidth * 0.05),
           child: BlocConsumer<AuthBloc, AuthState>(
             listener: (context, state) {
+              if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) {
+                return;
+              }
+
               if (state is AuthFailure) {
                 ScaffoldMessenger.of(
                   context,
@@ -48,13 +54,13 @@ class _SigninPageState extends State<SigninPage> {
                 key: formKey,
                 child: Column(
                   children: [
-                    SizedBox(height: screenHeight * 0.15),
-
+                    SizedBox(height: screenHeight * 0.1),
                     Text(
                       "Sign In",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 50,
                         fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.035),
@@ -100,7 +106,7 @@ class _SigninPageState extends State<SigninPage> {
                               style: Theme.of(
                                 context,
                               ).textTheme.titleMedium?.copyWith(
-                                color: AppPalette.blueColor,
+                                color: colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

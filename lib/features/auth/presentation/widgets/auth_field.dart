@@ -18,18 +18,19 @@ class AuthField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return TextFormField(
       controller: controller,
-      decoration: InputDecoration(
-        labelText: labelText,
-        hintText: hintText,
-      ),
-      validator: validator ?? (value) {
-        if (value == null || value.trim().isEmpty) {
-          return '$hintText is missing!';
-        }
-        return null;
-      },
+      decoration: InputDecoration(labelText: labelText, hintText: hintText),
+      validator:
+          validator ??
+          (value) {
+            if (value == null || value.trim().isEmpty) {
+              return '$hintText is missing!';
+            }
+            return null;
+          },
       obscureText: isObscureText,
       obscuringCharacter: '*',
     );

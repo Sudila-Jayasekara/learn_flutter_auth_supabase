@@ -1,10 +1,9 @@
+import 'package:boarding/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:boarding/features/auth/presentation/widgets/auth_button.dart';
+import 'package:boarding/features/auth/presentation/widgets/auth_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:learn_flutter_auth_with_bloc/core/theme/app_palette.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/widgets/auth_field.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/widgets/auth_button.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -32,14 +31,19 @@ class _SignupPageState extends State<SignupPage> {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-
+    final colorScheme = Theme.of(context).colorScheme;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: AppBar(),
+      backgroundColor: colorScheme.surface,
+      appBar: AppBar(backgroundColor: colorScheme.surface),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(15.0),
+          padding: EdgeInsets.all(screenWidth * 0.05),
           child: BlocConsumer<AuthBloc, AuthState>(
             listener: (context, state) {
+              if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) {
+                return;
+              }
               if (state is AuthFailure) {
                 ScaffoldMessenger.of(
                   context,
@@ -120,7 +124,7 @@ class _SignupPageState extends State<SignupPage> {
                               style: Theme.of(
                                 context,
                               ).textTheme.titleMedium?.copyWith(
-                                color: AppPalette.blueColor,
+                                color: colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

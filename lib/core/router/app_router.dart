@@ -1,7 +1,7 @@
+import 'package:boarding/features/auth/presentation/pages/otp_verification_page.dart';
+import 'package:boarding/features/auth/presentation/pages/signin_page.dart';
+import 'package:boarding/features/auth/presentation/pages/signup_page.dart';
 import 'package:go_router/go_router.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/pages/signin_page.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/pages/signup_page.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/pages/otp_verification_page.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
