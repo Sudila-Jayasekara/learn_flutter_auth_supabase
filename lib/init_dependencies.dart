@@ -5,6 +5,8 @@ import 'package:learn_flutter_auth_with_bloc/features/auth/data/repositories/aut
 import 'package:learn_flutter_auth_with_bloc/features/auth/domain/repository/auth_repository.dart';
 import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/user_sign_in.dart';
 import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/user_sign_up.dart';
+import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/verify_otp.dart';
+import 'package:learn_flutter_auth_with_bloc/features/auth/domain/usecases/resend_otp.dart';
 import 'package:learn_flutter_auth_with_bloc/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,8 +32,15 @@ void _initAuth() {
 
   serviceLocator.registerFactory(() => UserSignUp(serviceLocator()));
   serviceLocator.registerFactory(() => UserSignIn(serviceLocator()));
+  serviceLocator.registerFactory(() => VerifyOTP(serviceLocator()));
+  serviceLocator.registerFactory(() => ResendOTP(serviceLocator()));
 
   serviceLocator.registerLazySingleton(
-    () => AuthBloc(userSignUp: serviceLocator(), userSignIn: serviceLocator()),
+    () => AuthBloc(
+      userSignUp: serviceLocator(),
+      userSignIn: serviceLocator(),
+      verifyOTP: serviceLocator(),
+      resendOTP: serviceLocator(),
+    ),
   );
 }
