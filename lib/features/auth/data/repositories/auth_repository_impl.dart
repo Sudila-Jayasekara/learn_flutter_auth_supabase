@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
   AuthRepositoryImpl(this.remoteDataSource);
+
   @override
   Future<Either<Failure, User>> signinWithEmailPassword({
     required String email,
@@ -28,20 +29,47 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, User>> signupWithEmailPassword({
+  Future<Either<Failure, void>> signupWithEmailPassword({
     required String firstName,
     required String lastName,
     required String email,
     required String password,
   }) async {
     try {
-      final user = await remoteDataSource.signupWithEmailPassword(
+      await remoteDataSource.signupWithEmailPassword(
         firstName: firstName,
         lastName: lastName,
         email: email,
         password: password,
       );
+      return right(null);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, User>> verifyOTP({
+    required String email,
+    required String token,
+  }) async {
+    try {
+      final user = await remoteDataSource.verifyOTP(email: email, token: token);
       return right(user);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> resendOTP({required String email}) async {
+    try {
+      await remoteDataSource.resendOTP(email: email);
+      return right(null);
     } on supabase.AuthException catch (e) {
       return left(Failure(e.message));
     } on ServerException catch (e) {

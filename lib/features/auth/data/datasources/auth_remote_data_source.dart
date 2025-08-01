@@ -3,22 +3,22 @@ import 'package:learn_flutter_auth_with_bloc/features/auth/data/model/user_model
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract interface class AuthRemoteDataSource {
-  Future<UserModel> signupWithEmailPassword({
+  Future<void> signupWithEmailPassword({
     required String firstName,
     required String lastName,
     required String email,
     required String password,
   });
-
   Future<UserModel> signinWithEmailPassword({
     required String email,
     required String password,
   });
+  Future<UserModel> verifyOTP({required String email, required String token});
+  Future<void> resendOTP({required String email});
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final SupabaseClient supabaseClient;
-
   AuthRemoteDataSourceImpl(this.supabaseClient);
 
   @override
@@ -41,7 +41,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<UserModel> signupWithEmailPassword({
+  Future<void> signupWithEmailPassword({
     required String firstName,
     required String lastName,
     required String email,
@@ -54,9 +54,37 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         data: {'first_name': firstName, 'last_name': lastName},
       );
       if (response.user == null) {
-        throw ServerException('User is null');
+        throw ServerException('User signup failed');
+      }
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<UserModel> verifyOTP({
+    required String email,
+    required String token,
+  }) async {
+    try {
+      final response = await supabaseClient.auth.verifyOTP(
+        type: OtpType.signup,
+        token: token,
+        email: email,
+      );
+      if (response.user == null) {
+        throw ServerException('OTP verification failed');
       }
       return UserModel.fromJson(response.user!.toJson());
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> resendOTP({required String email}) async {
+    try {
+      await supabaseClient.auth.resend(type: OtpType.signup, email: email);
     } catch (e) {
       throw ServerException(e.toString());
     }
