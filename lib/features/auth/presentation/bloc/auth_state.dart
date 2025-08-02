@@ -30,3 +30,5 @@ final class AuthOTPResent extends AuthState {
 }
 
 final class AuthOTPVerified extends AuthState {}
+
+final class AuthLoggedOut extends AuthState {}
