@@ -21,4 +21,5 @@ abstract interface class AuthRepository {
   });
 
   Future<Either<Failure, void>> resendOTP({required String email});
+  Future<Either<Failure, User>> signinWithGoogle();
 }

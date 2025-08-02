@@ -76,4 +76,16 @@ class AuthRepositoryImpl implements AuthRepository {
       return left(Failure(e.message));
     }
   }
+
+  @override
+  Future<Either<Failure, User>> signinWithGoogle() async {
+    try {
+      final user = await remoteDataSource.signinWithGoogle();
+      return right(user);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
+    }
+  }
 }
