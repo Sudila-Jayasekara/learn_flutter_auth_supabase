@@ -18,11 +18,13 @@ class AuthField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return TextFormField(
       controller: controller,
-      decoration: InputDecoration(labelText: labelText, hintText: hintText),
+      decoration: InputDecoration(
+        labelText: labelText,
+        hintText: hintText,
+        contentPadding: EdgeInsets.all(20.0),
+      ),
       validator:
           validator ??
           (value) {

@@ -25,7 +25,10 @@ class AuthButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(buttonText),
+          Text(
+            buttonText,
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+          ),
           if (isLoading) ...[
             const SizedBox(width: 10),
             const SizedBox(
