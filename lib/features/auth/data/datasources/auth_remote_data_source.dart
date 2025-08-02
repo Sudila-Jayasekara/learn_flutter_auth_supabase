@@ -16,10 +16,17 @@ abstract interface class AuthRemoteDataSource {
     required String email,
     required String password,
   });
-  Future<UserModel> verifyOTP({required String email, required String token});
+  Future<void> verifyOTP({required String email, required String token});
   Future<void> resendOTP({required String email});
   Future<UserModel> signinWithGoogle();
   Future<UserModel?> getCurrentUserData();
+  Future<void> logout();
+  Future<void> forgotPassword({required String email});
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -74,16 +81,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (response.user == null) {
         throw ServerException('User signup failed');
       }
+      if (response.user!.identities!.isEmpty) {
+        throw ServerException('Email is already registered');
+      }
     } catch (e) {
       throw ServerException(e.toString());
     }
   }
 
   @override
-  Future<UserModel> verifyOTP({
-    required String email,
-    required String token,
-  }) async {
+  Future<void> verifyOTP({required String email, required String token}) async {
     try {
       final response = await supabaseClient.auth.verifyOTP(
         type: OtpType.signup,
@@ -93,7 +100,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (response.user == null) {
         throw ServerException('OTP verification failed');
       }
-      return UserModel.fromJson(response.user!.toJson());
     } catch (e) {
       throw ServerException(e.toString());
     }
@@ -159,6 +165,49 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         ).copyWith(email: currentUserSession!.user.email);
       }
       return null;
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> logout() async {
+    try {
+      await supabaseClient.auth.signOut();
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> forgotPassword({required String email}) async {
+    try {
+      await supabaseClient.auth.resetPasswordForEmail(email);
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await supabaseClient.auth.verifyOTP(
+        type: OtpType.recovery,
+        token: token,
+        email: email,
+      );
+
+      if (response.user == null) {
+        throw ServerException('Invalid recovery token');
+      }
+
+      await supabaseClient.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
     } catch (e) {
       throw ServerException(e.toString());
     }

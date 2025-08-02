@@ -1,15 +1,14 @@
 import 'package:boarding/core/error/failure.dart';
 import 'package:boarding/core/usecase/usecase.dart';
-import 'package:boarding/core/common/entities/user.dart';
 import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
 import 'package:fpdart/fpdart.dart';
 
-class VerifyOTP implements UseCase<User, VerifyOTPParams> {
+class VerifyOTP implements UseCase<void, VerifyOTPParams> {
   final AuthRepository authRepository;
   VerifyOTP(this.authRepository);
 
   @override
-  Future<Either<Failure, User>> call(VerifyOTPParams params) async {
+  Future<Either<Failure, void>> call(VerifyOTPParams params) async {
     return await authRepository.verifyOTP(
       email: params.email,
       token: params.token,

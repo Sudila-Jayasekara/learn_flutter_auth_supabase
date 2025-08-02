@@ -40,3 +40,22 @@ final class AuthSignIn extends AuthEvent {
 final class AuthSignInWithGoogle extends AuthEvent {}
 
 final class AuthIsUserLoggedIn extends AuthEvent {}
+
+final class AuthLogout extends AuthEvent {}
+
+final class AuthForgotPassword extends AuthEvent {
+  final String email;
+  AuthForgotPassword({required this.email});
+}
+
+final class AuthResetPassword extends AuthEvent {
+  final String email;
+  final String token;
+  final String newPassword;
+
+  AuthResetPassword({
+    required this.email,
+    required this.token,
+    required this.newPassword,
+  });
+}

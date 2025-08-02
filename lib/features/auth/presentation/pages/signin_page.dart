@@ -99,6 +99,19 @@ class _SigninPageState extends State<SigninPage> {
                       isLoading: state is AuthGoogleSignInLoading,
                     ),
                     SizedBox(height: 16),
+                    TextButton(
+                      onPressed: () {
+                        context.push('/forgot-password');
+                      },
+                      child: Text(
+                        'Forgot Password?',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16),
                     GestureDetector(
                       onTap: () {
                         context.push('/signup');

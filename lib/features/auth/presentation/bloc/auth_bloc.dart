@@ -5,8 +5,11 @@ import 'package:boarding/core/common/cubits/app_user/app_user_cubit.dart';
 import 'package:boarding/core/usecase/usecase.dart';
 import 'package:boarding/core/common/entities/user.dart';
 import 'package:boarding/features/auth/domain/usecases/current_user.dart';
+import 'package:boarding/features/auth/domain/usecases/forget_password.dart';
 import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
+import 'package:boarding/features/auth/domain/usecases/reset_password.dart';
 import 'package:boarding/features/auth/domain/usecases/sign_in_with_google.dart';
+import 'package:boarding/features/auth/domain/usecases/user_log_out.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_up.dart';
 import 'package:boarding/features/auth/domain/usecases/verify_otp.dart';
@@ -23,6 +26,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final ResendOTP _resendOTP;
   final SignInWithGoogle _signInWithGoogle;
   final CurrentUser _currentUser;
+  final UserLogOut _userLogOut;
+  final ForgotPassword _forgotPassword;
+  final ResetPassword _resetPassword;
   final AppUserCubit _appUserCubit;
 
   AuthBloc({
@@ -32,6 +38,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required ResendOTP resendOTP,
     required SignInWithGoogle signInWithGoogle,
     required CurrentUser currentUser,
+    required UserLogOut userLogOut,
+    required ForgotPassword forgotPassword,
+    required ResetPassword resetPassword,
     required AppUserCubit appUserCubit,
   }) : _userSignUp = userSignUp,
        _userSignIn = userSignIn,
@@ -39,6 +48,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        _resendOTP = resendOTP,
        _signInWithGoogle = signInWithGoogle,
        _currentUser = currentUser,
+       _userLogOut = userLogOut,
+       _forgotPassword = forgotPassword,
+       _resetPassword = resetPassword,
        _appUserCubit = appUserCubit,
        super(AuthInitial()) {
     on<AuthSignUp>(_onAuthSignUp);
@@ -47,6 +59,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthResendOTP>(_onAuthResendOTP);
     on<AuthSignInWithGoogle>(_onAuthSignInWithGoogle);
     on<AuthIsUserLoggedIn>(_onAuthIsUserLoggedIn);
+    on<AuthForgotPassword>(_onAuthForgotPassword);
+    on<AuthResetPassword>(_onAuthResetPassword);
+    on<AuthLogout>(_onAuthLogout);
   }
 
   FutureOr<void> _onAuthSignUp(
@@ -133,6 +148,49 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (onLeft) => emit(AuthFailure(onLeft.message)),
       (onRight) => _emitAuthSuccess(onRight, emit), //onRight is User
     );
+  }
+
+  FutureOr<void> _onAuthForgotPassword(
+    AuthForgotPassword event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final res = await _forgotPassword(ForgotPasswordParams(email: event.email));
+    res.fold(
+      (failure) => emit(AuthFailure(failure.message)),
+      (_) => emit(AuthPasswordResetSent(event.email)),
+    );
+  }
+
+  FutureOr<void> _onAuthResetPassword(
+    AuthResetPassword event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final res = await _resetPassword(
+      ResetPasswordParams(
+        email: event.email,
+        token: event.token,
+        newPassword: event.newPassword,
+      ),
+    );
+    res.fold(
+      (failure) => emit(AuthFailure(failure.message)),
+      (_) => emit(AuthPasswordResetSuccess()),
+    );
+  }
+
+  FutureOr<void> _onAuthLogout(
+    AuthLogout event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final res = await _userLogOut(NoParams());
+    res.fold((failure) => emit(AuthFailure(failure.message)), (_) {
+      _appUserCubit.updateUser(null);
+      emit(AuthLoggedOut());
+    });
+    return Future.value();
   }
 
   void _emitAuthSuccess(User user, Emitter<AuthState> emit) {
