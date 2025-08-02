@@ -51,13 +51,13 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, User>> verifyOTP({
+  Future<Either<Failure, void>> verifyOTP({
     required String email,
     required String token,
   }) async {
     try {
-      final user = await remoteDataSource.verifyOTP(email: email, token: token);
-      return right(user);
+      await remoteDataSource.verifyOTP(email: email, token: token);
+      return right(null);
     } on supabase.AuthException catch (e) {
       return left(Failure(e.message));
     } on ServerException catch (e) {
@@ -97,6 +97,18 @@ class AuthRepositoryImpl implements AuthRepository {
         return left(Failure('User not logged in!'));
       }
       return right(user);
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> logout() async {
+    try {
+      await remoteDataSource.logout();
+      return right(null);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
     } on ServerException catch (e) {
       return left(Failure(e.message));
     }

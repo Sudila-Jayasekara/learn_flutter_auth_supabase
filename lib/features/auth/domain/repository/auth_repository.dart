@@ -15,7 +15,7 @@ abstract interface class AuthRepository {
     required String password,
   });
 
-  Future<Either<Failure, User>> verifyOTP({
+  Future<Either<Failure, void>> verifyOTP({
     required String email,
     required String token,
   });
@@ -24,4 +24,5 @@ abstract interface class AuthRepository {
   Future<Either<Failure, User>> signinWithGoogle();
 
   Future<Either<Failure, User>> currentUser();
+  Future<Either<Failure, void>> logout();
 }
