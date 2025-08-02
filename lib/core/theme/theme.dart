@@ -19,7 +19,6 @@ class AppTheme {
     ),
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      filled: true,
     ),
     cardTheme: CardTheme(
       elevation: 2,
@@ -42,7 +41,6 @@ class AppTheme {
     ),
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      filled: true,
     ),
     cardTheme: CardTheme(
       elevation: 2,
