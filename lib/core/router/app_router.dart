@@ -1,11 +1,42 @@
+import 'package:boarding/core/common/cubits/app_user/app_user_cubit.dart';
 import 'package:boarding/features/auth/presentation/pages/otp_verification_page.dart';
 import 'package:boarding/features/auth/presentation/pages/signin_page.dart';
 import 'package:boarding/features/auth/presentation/pages/signup_page.dart';
+import 'package:boarding/features/home/home_page.dart';
+import 'package:boarding/features/home/spash_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: '/signin',
+    initialLocation: '/splash',
+    redirect: (context, state) {
+      final userState = context.read<AppUserCubit>().state;
+      final isLoggedIn = userState is AppUserLoggedIn;
+      final currentPath = state.matchedLocation;
+
+      // Don't redirect from splash page during initial load
+      if (currentPath == '/splash') {
+        return null;
+      }
+
+      // Auth pages that logged-in users shouldn't access
+      final authPages = ['/signin', '/signup', '/verify-otp'];
+      final isOnAuthPage = authPages.contains(currentPath);
+
+      // If user is logged in and trying to access auth pages, redirect to home
+      if (isLoggedIn && isOnAuthPage) {
+        return '/home';
+      }
+
+      // If user is not logged in and trying to access protected pages, redirect to signin
+      if (!isLoggedIn && !isOnAuthPage) {
+        return '/signin';
+      }
+
+      // No redirect needed
+      return null;
+    },
     routes: [
       // Auth Routes
       GoRoute(
@@ -25,6 +56,17 @@ class AppRouter {
           final email = state.extra as String;
           return OTPVerificationPage(email: email);
         },
+      ),
+      // Home Route
+      GoRoute(
+        path: '/home',
+        name: 'home',
+        builder: (context, state) => const HomePage(),
+      ),
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        builder: (context, state) => const SplashPage(),
       ),
     ],
   );
