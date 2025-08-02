@@ -6,6 +6,7 @@ import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
 import 'package:boarding/features/auth/domain/usecases/current_user.dart';
 import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
 import 'package:boarding/features/auth/domain/usecases/sign_in_with_google.dart';
+import 'package:boarding/features/auth/domain/usecases/user_log_out.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_up.dart';
 import 'package:boarding/features/auth/domain/usecases/verify_otp.dart';
@@ -39,6 +40,7 @@ void _initAuth() {
   serviceLocator.registerFactory(() => ResendOTP(serviceLocator()));
   serviceLocator.registerFactory(() => SignInWithGoogle(serviceLocator()));
   serviceLocator.registerFactory(() => CurrentUser(serviceLocator()));
+  serviceLocator.registerFactory(() => UserLogOut(serviceLocator()));
 
   //core
   serviceLocator.registerLazySingleton(() => AppUserCubit());
@@ -51,6 +53,7 @@ void _initAuth() {
       resendOTP: serviceLocator(),
       signInWithGoogle: serviceLocator(),
       currentUser: serviceLocator(),
+      userLogOut: serviceLocator(),
       appUserCubit: serviceLocator(),
     ),
   );
