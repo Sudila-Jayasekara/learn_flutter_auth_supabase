@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class AuthField extends StatelessWidget {
+class AuthField extends StatefulWidget {
   final String labelText;
   final String hintText;
   final TextEditingController controller;
@@ -17,24 +17,49 @@ class AuthField extends StatelessWidget {
   });
 
   @override
+  State<AuthField> createState() => _AuthFieldState();
+}
+
+class _AuthFieldState extends State<AuthField> {
+  late bool _isObscured;
+
+  @override
+  void initState() {
+    super.initState();
+    _isObscured = widget.isObscureText;
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextFormField(
-      controller: controller,
+      controller: widget.controller,
       decoration: InputDecoration(
-        labelText: labelText,
-        hintText: hintText,
+        labelText: widget.labelText,
+        hintText: widget.hintText,
         contentPadding: EdgeInsets.all(20.0),
+        suffixIcon:
+            widget.isObscureText
+                ? IconButton(
+                  icon: Icon(
+                    _isObscured ? Icons.visibility : Icons.visibility_off,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isObscured = !_isObscured;
+                    });
+                  },
+                )
+                : null,
       ),
       validator:
-          validator ??
+          widget.validator ??
           (value) {
             if (value == null || value.trim().isEmpty) {
-              return '$hintText is missing!';
+              return '${widget.hintText} is missing!';
             }
             return null;
           },
-      obscureText: isObscureText,
-      obscuringCharacter: '*',
+      obscureText: _isObscured,
     );
   }
 }
