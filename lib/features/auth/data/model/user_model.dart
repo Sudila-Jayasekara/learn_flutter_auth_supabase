@@ -1,4 +1,4 @@
-import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/core/common/entities/user.dart';
 
 class UserModel extends User {
   UserModel({
@@ -11,9 +11,23 @@ class UserModel extends User {
   factory UserModel.fromJson(Map<String, dynamic> map) {
     return UserModel(
       id: map['id'] ?? '',
-      firstName: map['firstName'] ?? '',
-      lastName: map['lastName'] ?? '',
+      firstName: map['first_name'] ?? '',
+      lastName: map['last_name'] ?? '',
       email: map['email'] ?? '',
+    );
+  }
+
+  UserModel copyWith({
+    String? id,
+    String? firstName,
+    String? lastName,
+    String? email,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      email: email ?? this.email,
     );
   }
 }
