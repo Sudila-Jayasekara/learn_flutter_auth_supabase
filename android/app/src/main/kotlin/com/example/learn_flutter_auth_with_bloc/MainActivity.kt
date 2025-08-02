@@ -1,4 +1,4 @@
-package com.example.learn_flutter_auth_with_bloc
+package com.codezyra.boarding
 
 import io.flutter.embedding.android.FlutterActivity
 

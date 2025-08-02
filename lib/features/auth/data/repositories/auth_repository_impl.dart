@@ -1,121 +1,91 @@
-import 'package:fpdart/src/either.dart';
-import 'package:learn_flutter_auth_with_bloc/core/error/exceptions.dart';
-import 'package:learn_flutter_auth_with_bloc/core/error/failure.dart';
-import 'package:learn_flutter_auth_with_bloc/core/network/network_info.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/data/datasources/auth_local_data_source.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/entities/user.dart';
-import 'package:learn_flutter_auth_with_bloc/features/auth/domain/repository/auth_repository.dart';
+import 'package:boarding/core/error/exceptions.dart';
+import 'package:boarding/core/error/failure.dart';
+import 'package:boarding/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
-  final AuthLocalDataSource localDataSource;
-  final NetworkInfo networkInfo;
-
-  AuthRepositoryImpl({
-    required this.remoteDataSource,
-    required this.localDataSource,
-    required this.networkInfo,
-  });
+  AuthRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<Either<Failure, String>> signUp({
+  Future<Either<Failure, User>> signinWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final user = await remoteDataSource.signinWithEmailPassword(
+        email: email,
+        password: password,
+      );
+      return right(user);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> signupWithEmailPassword({
     required String firstName,
     required String lastName,
     required String email,
     required String password,
   }) async {
     try {
-      if (!await networkInfo.isConnected) {
-        return const Left(NetworkFailure('No internet connection'));
-      }
-
-      final token = await remoteDataSource.signUp(
+      await remoteDataSource.signupWithEmailPassword(
         firstName: firstName,
         lastName: lastName,
         email: email,
         password: password,
       );
-
-      // await localDataSource.storeToken(token);
-      return Right(token);
+      return right(null);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
     } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(e.message));
-    } on CacheException catch (e) {
-      return Left(CacheFailure(e.message));
-    } catch (e) {
-      return Left(ServerFailure('Unexpected error: $e'));
+      return left(Failure(e.message));
     }
   }
 
   @override
-  Future<Either<Failure, String>> signIn({
+  Future<Either<Failure, User>> verifyOTP({
     required String email,
-    required String password,
+    required String token,
   }) async {
     try {
-      if (!await networkInfo.isConnected) {
-        return const Left(NetworkFailure('No internet connection'));
-      }
-
-      final token = await remoteDataSource.signIn(
-        email: email,
-        password: password,
-      );
-
-      await localDataSource.storeToken(token);
-      return Right(token);
+      final user = await remoteDataSource.verifyOTP(email: email, token: token);
+      return right(user);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
     } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(e.message));
-    } on CacheException catch (e) {
-      return Left(CacheFailure(e.message));
-    } catch (e) {
-      return Left(ServerFailure('Unexpected error: $e'));
+      return left(Failure(e.message));
     }
   }
 
   @override
-  Future<Either<Failure, void>> signOut() async {
+  Future<Either<Failure, void>> resendOTP({required String email}) async {
     try {
-      await localDataSource.removeToken();
-      return const Right(null);
-    } on CacheException catch (e) {
-      return Left(CacheFailure(e.message));
-    } catch (e) {
-      return Left(CacheFailure('Failed to sign out: $e'));
+      await remoteDataSource.resendOTP(email: email);
+      return right(null);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
     }
   }
 
   @override
-  Future<Either<Failure, bool>> isUserLoggedIn() async {
+  Future<Either<Failure, User>> signinWithGoogle() async {
     try {
-      final hasToken = await localDataSource.hasToken();
-      return Right(hasToken);
-    } on CacheException catch (e) {
-      return Left(CacheFailure(e.message));
-    } catch (e) {
-      return Left(CacheFailure('Failed to check login status: $e'));
-    }
-  }
-
-  @override
-  Future<Either<Failure, User?>> getCurrentUser() async {
-    try {
-      final token = await localDataSource.getToken();
-      if (token == null) {
-        return const Right(null);
-      }
-      // For now, returning null as we don't have user profile endpoint
-      // You can implement this when you have the endpoint
-      return const Right(null);
-    } on CacheException catch (e) {
-      return Left(CacheFailure(e.message));
-    } catch (e) {
-      return Left(CacheFailure('Failed to get current user: $e'));
+      final user = await remoteDataSource.signinWithGoogle();
+      return right(user);
+    } on supabase.AuthException catch (e) {
+      return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
     }
   }
 }

@@ -1,32 +1,30 @@
 part of 'auth_bloc.dart';
 
-sealed class AuthState extends Equatable {
-  const AuthState();
-
-  @override
-  List<Object> get props => [];
-}
+@immutable
+sealed class AuthState {}
 
 final class AuthInitial extends AuthState {}
 
 final class AuthLoading extends AuthState {}
 
-final class AuthAuthenticated extends AuthState {
-  final String token;
-  
-  const AuthAuthenticated(this.token);
+final class AuthGoogleSignInLoading extends AuthState {}
 
-  @override
-  List<Object> get props => [token];
+final class AuthSuccess extends AuthState {
+  final User user;
+  AuthSuccess(this.user);
 }
 
-final class AuthUnauthenticated extends AuthState {}
-
-final class AuthError extends AuthState {
+final class AuthFailure extends AuthState {
   final String message;
+  AuthFailure(this.message);
+}
 
-  const AuthError(this.message);
+final class AuthOTPSent extends AuthState {
+  final String email;
+  AuthOTPSent(this.email);
+}
 
-  @override
-  List<Object> get props => [message];
+final class AuthOTPResent extends AuthState {
+  final String email;
+  AuthOTPResent(this.email);
 }

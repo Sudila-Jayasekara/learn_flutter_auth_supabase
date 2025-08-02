@@ -1,38 +1,40 @@
 part of 'auth_bloc.dart';
 
-sealed class AuthEvent extends Equatable {
-  const AuthEvent();
+@immutable
+sealed class AuthEvent {}
 
-  @override
-  List<Object> get props => [];
-}
-
-class AuthSignUpRequested extends AuthEvent {
+final class AuthSignUp extends AuthEvent {
   final String firstName;
   final String lastName;
   final String email;
   final String password;
 
-  AuthSignUpRequested({
+  AuthSignUp({
     required this.firstName,
     required this.lastName,
     required this.email,
     required this.password,
   });
-
-  @override
-  List<Object> get props => [firstName, lastName, email, password];
 }
 
-class AuthSignInRequested extends AuthEvent {
+final class AuthVerifyOTP extends AuthEvent {
+  final String email;
+  final String token;
+
+  AuthVerifyOTP({required this.email, required this.token});
+}
+
+final class AuthResendOTP extends AuthEvent {
+  final String email;
+
+  AuthResendOTP({required this.email});
+}
+
+final class AuthSignIn extends AuthEvent {
   final String email;
   final String password;
 
-  AuthSignInRequested({required this.email, required this.password});
-  @override
-  List<Object> get props => [email, password];
+  AuthSignIn({required this.email, required this.password});
 }
 
-class AuthSignOutRequested extends AuthEvent {}
-
-class AuthStatusChecked extends AuthEvent {}
+final class AuthSignInWithGoogle extends AuthEvent {}

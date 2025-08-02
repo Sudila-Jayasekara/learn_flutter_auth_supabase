@@ -23,13 +23,16 @@ class AuthField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: labelText,
         hintText: hintText,
+        contentPadding: EdgeInsets.all(20.0),
       ),
-      validator: validator ?? (value) {
-        if (value == null || value.trim().isEmpty) {
-          return '$hintText is missing!';
-        }
-        return null;
-      },
+      validator:
+          validator ??
+          (value) {
+            if (value == null || value.trim().isEmpty) {
+              return '$hintText is missing!';
+            }
+            return null;
+          },
       obscureText: isObscureText,
       obscuringCharacter: '*',
     );
