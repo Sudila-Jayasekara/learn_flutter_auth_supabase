@@ -1,5 +1,7 @@
 import 'package:boarding/core/common/cubits/app_user/app_user_cubit.dart';
+import 'package:boarding/features/auth/presentation/pages/forget_password_page.dart';
 import 'package:boarding/features/auth/presentation/pages/otp_verification_page.dart';
+import 'package:boarding/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:boarding/features/auth/presentation/pages/signin_page.dart';
 import 'package:boarding/features/auth/presentation/pages/signup_page.dart';
 import 'package:boarding/features/home/home_page.dart';
@@ -21,7 +23,13 @@ class AppRouter {
       }
 
       // Auth pages that logged-in users shouldn't access
-      final authPages = ['/signin', '/signup', '/verify-otp'];
+      final authPages = [
+        '/signin',
+        '/signup',
+        '/verify-otp',
+        '/forgot-password',
+        '/reset-password',
+      ];
       final isOnAuthPage = authPages.contains(currentPath);
 
       // If user is logged in and trying to access auth pages, redirect to home
@@ -56,6 +64,15 @@ class AppRouter {
           final email = state.extra as String;
           return OTPVerificationPage(email: email);
         },
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder:
+            (context, state) => ResetPasswordPage(email: state.extra as String),
       ),
       // Home Route
       GoRoute(
