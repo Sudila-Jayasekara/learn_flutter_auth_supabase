@@ -1,5 +1,7 @@
 import 'package:boarding/core/error/exceptions.dart';
+import 'package:boarding/core/secrets/google_sign_keys.dart';
 import 'package:boarding/features/auth/data/model/user_model.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract interface class AuthRemoteDataSource {
@@ -15,6 +17,7 @@ abstract interface class AuthRemoteDataSource {
   });
   Future<UserModel> verifyOTP({required String email, required String token});
   Future<void> resendOTP({required String email});
+  Future<UserModel> signinWithGoogle();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -85,6 +88,35 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> resendOTP({required String email}) async {
     try {
       await supabaseClient.auth.resend(type: OtpType.signup, email: email);
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<UserModel> signinWithGoogle() async {
+    try {
+      const webClientId = GoogleSignKeys.webClientId;
+      const iosClientId = GoogleSignKeys.iosClientId;
+
+      final googleSignIn = GoogleSignIn.instance;
+      await googleSignIn.initialize(
+        clientId: iosClientId,
+        serverClientId: webClientId,
+      );
+      final googleAccount = await googleSignIn.authenticate();
+      final idToken = googleAccount.authentication.idToken;
+      if (idToken == null) {
+        throw 'No ID Token found.';
+      }
+      final response = await supabaseClient.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+      );
+      if (response.user == null) {
+        throw ServerException('Google sign-in failed');
+      }
+      return UserModel.fromJson(response.user!.toJson());
     } catch (e) {
       throw ServerException(e.toString());
     }
