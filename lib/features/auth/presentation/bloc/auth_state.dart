@@ -32,3 +32,10 @@ final class AuthOTPResent extends AuthState {
 final class AuthOTPVerified extends AuthState {}
 
 final class AuthLoggedOut extends AuthState {}
+
+final class AuthPasswordResetSent extends AuthState {
+  final String email;
+  AuthPasswordResetSent(this.email);
+}
+
+final class AuthPasswordResetSuccess extends AuthState {}
