@@ -1,4 +1,4 @@
-package com.example.boarding
+package com.codezyra.boarding
 
 import io.flutter.embedding.android.FlutterActivity
 
