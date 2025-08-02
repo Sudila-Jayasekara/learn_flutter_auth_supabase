@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/core/common/cubits/app_user/app_user_cubit.dart';
+import 'package:boarding/core/usecase/usecase.dart';
+import 'package:boarding/core/common/entities/user.dart';
+import 'package:boarding/features/auth/domain/usecases/current_user.dart';
 import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
 import 'package:boarding/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
@@ -19,6 +22,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final VerifyOTP _verifyOTP;
   final ResendOTP _resendOTP;
   final SignInWithGoogle _signInWithGoogle;
+  final CurrentUser _currentUser;
+  final AppUserCubit _appUserCubit;
 
   AuthBloc({
     required UserSignUp userSignUp,
@@ -26,17 +31,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required VerifyOTP verifyOTP,
     required ResendOTP resendOTP,
     required SignInWithGoogle signInWithGoogle,
+    required CurrentUser currentUser,
+    required AppUserCubit appUserCubit,
   }) : _userSignUp = userSignUp,
        _userSignIn = userSignIn,
        _verifyOTP = verifyOTP,
        _resendOTP = resendOTP,
        _signInWithGoogle = signInWithGoogle,
+       _currentUser = currentUser,
+       _appUserCubit = appUserCubit,
        super(AuthInitial()) {
     on<AuthSignUp>(_onAuthSignUp);
     on<AuthSignIn>(_onAuthSignIn);
     on<AuthVerifyOTP>(_onAuthVerifyOTP);
     on<AuthResendOTP>(_onAuthResendOTP);
     on<AuthSignInWithGoogle>(_onAuthSignInWithGoogle);
+    on<AuthIsUserLoggedIn>(_onAuthIsUserLoggedIn);
   }
 
   FutureOr<void> _onAuthSignUp(
@@ -52,10 +62,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       ),
     );
-    res.fold(
-      (failure) => emit(AuthFailure(failure.message)),
-      (success) => emit(AuthOTPSent(event.email)),
-    );
+    res.fold((failure) {
+      debugPrint('Sign up failure: ${failure.message}');
+      emit(AuthFailure(failure.message));
+    }, (success) => emit(AuthOTPSent(event.email)));
   }
 
   FutureOr<void> _onAuthSignIn(
@@ -70,9 +80,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       debugPrint('Sign in failure: ${failure.message}');
       if (failure.message.contains('email_not_confirmed')) {
         emit(AuthOTPSent(event.email));
+      } else {
+        emit(AuthFailure(failure.message));
       }
-      emit(AuthFailure(failure.message));
-    }, (user) => emit(AuthSuccess(user)));
+    }, (user) => _emitAuthSuccess(user, emit));
   }
 
   FutureOr<void> _onAuthVerifyOTP(
@@ -85,7 +96,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
     res.fold(
       (failure) => emit(AuthFailure(failure.message)),
-      (user) => emit(AuthSuccess(user)),
+      (user) => emit(AuthOTPVerified()),
     );
   }
 
@@ -110,6 +121,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     res.fold((failure) {
       debugPrint('Sign in with Google failure: ${failure.message}');
       emit(AuthFailure(failure.message));
-    }, (user) => emit(AuthSuccess(user)));
+    }, (user) => _emitAuthSuccess(user, emit));
+  }
+
+  FutureOr<void> _onAuthIsUserLoggedIn(
+    AuthIsUserLoggedIn event,
+    Emitter<AuthState> emit,
+  ) async {
+    final res = await _currentUser(NoParams());
+    res.fold(
+      (onLeft) => emit(AuthFailure(onLeft.message)),
+      (onRight) => _emitAuthSuccess(onRight, emit), //onRight is User
+    );
+  }
+
+  void _emitAuthSuccess(User user, Emitter<AuthState> emit) {
+    _appUserCubit.updateUser(user);
+    emit(AuthSuccess(user));
   }
 }
