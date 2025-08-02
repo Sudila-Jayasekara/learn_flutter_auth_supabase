@@ -28,3 +28,5 @@ final class AuthOTPResent extends AuthState {
   final String email;
   AuthOTPResent(this.email);
 }
+
+final class AuthOTPVerified extends AuthState {}

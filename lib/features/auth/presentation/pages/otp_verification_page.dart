@@ -43,11 +43,10 @@ class _OTPVerificationPageState extends State<OTPVerificationPage> {
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(SnackBar(content: Text(state.message)));
-              } else if (state is AuthSuccess) {
+              } else if (state is AuthOTPVerified) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Email verified successfully!')),
                 );
-                // Navigate to home or login page
                 context.go('/signin');
               } else if (state is AuthOTPResent) {
                 ScaffoldMessenger.of(context).showSnackBar(

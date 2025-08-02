@@ -1,5 +1,5 @@
 import 'package:boarding/core/error/failure.dart';
-import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/core/common/entities/user.dart';
 import 'package:fpdart/fpdart.dart';
 
 abstract interface class AuthRepository {
@@ -22,4 +22,6 @@ abstract interface class AuthRepository {
 
   Future<Either<Failure, void>> resendOTP({required String email});
   Future<Either<Failure, User>> signinWithGoogle();
+
+  Future<Either<Failure, User>> currentUser();
 }

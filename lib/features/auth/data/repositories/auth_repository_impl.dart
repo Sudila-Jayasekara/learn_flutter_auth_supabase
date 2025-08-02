@@ -1,7 +1,7 @@
 import 'package:boarding/core/error/exceptions.dart';
 import 'package:boarding/core/error/failure.dart';
 import 'package:boarding/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:boarding/features/auth/domain/entities/user.dart';
+import 'package:boarding/core/common/entities/user.dart';
 import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
@@ -84,6 +84,19 @@ class AuthRepositoryImpl implements AuthRepository {
       return right(user);
     } on supabase.AuthException catch (e) {
       return left(Failure(e.message));
+    } on ServerException catch (e) {
+      return left(Failure(e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, User>> currentUser() async {
+    try {
+      final user = await remoteDataSource.getCurrentUserData();
+      if (user == null) {
+        return left(Failure('User not logged in!'));
+      }
+      return right(user);
     } on ServerException catch (e) {
       return left(Failure(e.message));
     }
