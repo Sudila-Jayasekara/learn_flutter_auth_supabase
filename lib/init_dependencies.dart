@@ -1,7 +1,9 @@
+import 'package:boarding/core/common/cubits/app_user/app_user_cubit.dart';
 import 'package:boarding/core/secrets/supabase_secrets.dart';
 import 'package:boarding/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:boarding/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
+import 'package:boarding/features/auth/domain/usecases/current_user.dart';
 import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
 import 'package:boarding/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
@@ -36,6 +38,10 @@ void _initAuth() {
   serviceLocator.registerFactory(() => VerifyOTP(serviceLocator()));
   serviceLocator.registerFactory(() => ResendOTP(serviceLocator()));
   serviceLocator.registerFactory(() => SignInWithGoogle(serviceLocator()));
+  serviceLocator.registerFactory(() => CurrentUser(serviceLocator()));
+
+  //core
+  serviceLocator.registerLazySingleton(() => AppUserCubit());
 
   serviceLocator.registerLazySingleton(
     () => AuthBloc(
@@ -44,6 +50,8 @@ void _initAuth() {
       verifyOTP: serviceLocator(),
       resendOTP: serviceLocator(),
       signInWithGoogle: serviceLocator(),
+      currentUser: serviceLocator(),
+      appUserCubit: serviceLocator(),
     ),
   );
 }
