@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:boarding/features/auth/domain/entities/user.dart';
 import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
+import 'package:boarding/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_up.dart';
 import 'package:boarding/features/auth/domain/usecases/verify_otp.dart';
@@ -17,21 +18,25 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final UserSignIn _userSignIn;
   final VerifyOTP _verifyOTP;
   final ResendOTP _resendOTP;
+  final SignInWithGoogle _signInWithGoogle;
 
   AuthBloc({
     required UserSignUp userSignUp,
     required UserSignIn userSignIn,
     required VerifyOTP verifyOTP,
     required ResendOTP resendOTP,
+    required SignInWithGoogle signInWithGoogle,
   }) : _userSignUp = userSignUp,
        _userSignIn = userSignIn,
        _verifyOTP = verifyOTP,
        _resendOTP = resendOTP,
+       _signInWithGoogle = signInWithGoogle,
        super(AuthInitial()) {
     on<AuthSignUp>(_onAuthSignUp);
     on<AuthSignIn>(_onAuthSignIn);
     on<AuthVerifyOTP>(_onAuthVerifyOTP);
     on<AuthResendOTP>(_onAuthResendOTP);
+    on<AuthSignInWithGoogle>(_onAuthSignInWithGoogle);
   }
 
   FutureOr<void> _onAuthSignUp(
@@ -94,5 +99,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (failure) => emit(AuthFailure(failure.message)),
       (success) => emit(AuthOTPResent(event.email)),
     );
+  }
+
+  FutureOr<void> _onAuthSignInWithGoogle(
+    AuthSignInWithGoogle event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthGoogleSignInLoading());
+    final res = await _signInWithGoogle(NoParams());
+    res.fold((failure) {
+      debugPrint('Sign in with Google failure: ${failure.message}');
+      emit(AuthFailure(failure.message));
+    }, (user) => emit(AuthSuccess(user)));
   }
 }
