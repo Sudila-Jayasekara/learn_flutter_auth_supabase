@@ -45,3 +45,4 @@ app.*.map.json
 /android/app/release
 
 lib/core/secrets/
+android/gradle.properties
