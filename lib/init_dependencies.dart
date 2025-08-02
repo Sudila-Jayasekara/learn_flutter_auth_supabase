@@ -3,6 +3,7 @@ import 'package:boarding/features/auth/data/datasources/auth_remote_data_source.
 import 'package:boarding/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:boarding/features/auth/domain/repository/auth_repository.dart';
 import 'package:boarding/features/auth/domain/usecases/resend_otp.dart';
+import 'package:boarding/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_in.dart';
 import 'package:boarding/features/auth/domain/usecases/user_sign_up.dart';
 import 'package:boarding/features/auth/domain/usecases/verify_otp.dart';
@@ -34,6 +35,7 @@ void _initAuth() {
   serviceLocator.registerFactory(() => UserSignIn(serviceLocator()));
   serviceLocator.registerFactory(() => VerifyOTP(serviceLocator()));
   serviceLocator.registerFactory(() => ResendOTP(serviceLocator()));
+  serviceLocator.registerFactory(() => SignInWithGoogle(serviceLocator()));
 
   serviceLocator.registerLazySingleton(
     () => AuthBloc(
@@ -41,6 +43,7 @@ void _initAuth() {
       userSignIn: serviceLocator(),
       verifyOTP: serviceLocator(),
       resendOTP: serviceLocator(),
+      signInWithGoogle: serviceLocator(),
     ),
   );
 }
