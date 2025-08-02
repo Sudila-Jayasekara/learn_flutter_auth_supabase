@@ -1,6 +1,7 @@
 import 'package:boarding/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:boarding/features/auth/presentation/widgets/auth_button.dart';
 import 'package:boarding/features/auth/presentation/widgets/auth_field.dart';
+import 'package:boarding/features/auth/presentation/widgets/google_signin_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -27,14 +28,13 @@ class _SigninPageState extends State<SigninPage> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: colorScheme.surface,
       appBar: AppBar(backgroundColor: colorScheme.surface),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(screenWidth * 0.05),
+          padding: EdgeInsets.all(24),
           child: BlocConsumer<AuthBloc, AuthState>(
             listener: (context, state) {
               if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) {
@@ -54,7 +54,7 @@ class _SigninPageState extends State<SigninPage> {
                 key: formKey,
                 child: Column(
                   children: [
-                    SizedBox(height: screenHeight * 0.1),
+                    SizedBox(height: 72),
                     Text(
                       "Sign In",
                       style: TextStyle(
@@ -63,20 +63,20 @@ class _SigninPageState extends State<SigninPage> {
                         color: colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: screenHeight * 0.035),
+                    SizedBox(height: 32),
                     AuthField(
                       labelText: 'Email',
                       hintText: 'Enter your email',
                       controller: emailController,
                     ),
-                    SizedBox(height: screenHeight * 0.015),
+                    SizedBox(height: 16),
                     AuthField(
                       labelText: 'Password',
                       hintText: 'Enter your password',
                       controller: passwordController,
                       isObscureText: true,
                     ),
-                    SizedBox(height: screenHeight * 0.025),
+                    SizedBox(height: 16),
                     AuthButton(
                       buttonText: "Sign In",
                       onPressed: () {
@@ -91,7 +91,14 @@ class _SigninPageState extends State<SigninPage> {
                       },
                       isLoading: state is AuthLoading,
                     ),
-                    SizedBox(height: screenHeight * 0.025),
+                    SizedBox(height: 16),
+                    GoogleSigninButton(
+                      onPressed: () {
+                        context.read<AuthBloc>().add(AuthSignInWithGoogle());
+                      },
+                      isLoading: state is AuthGoogleSignInLoading,
+                    ),
+                    SizedBox(height: 16),
                     GestureDetector(
                       onTap: () {
                         context.push('/signup');
