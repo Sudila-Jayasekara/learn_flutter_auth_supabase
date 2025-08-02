@@ -21,6 +21,12 @@ abstract interface class AuthRemoteDataSource {
   Future<UserModel> signinWithGoogle();
   Future<UserModel?> getCurrentUserData();
   Future<void> logout();
+  Future<void> forgotPassword({required String email});
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -168,6 +174,40 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> logout() async {
     try {
       await supabaseClient.auth.signOut();
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> forgotPassword({required String email}) async {
+    try {
+      await supabaseClient.auth.resetPasswordForEmail(email);
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await supabaseClient.auth.verifyOTP(
+        type: OtpType.recovery,
+        token: token,
+        email: email,
+      );
+
+      if (response.user == null) {
+        throw ServerException('Invalid recovery token');
+      }
+
+      await supabaseClient.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
     } catch (e) {
       throw ServerException(e.toString());
     }
